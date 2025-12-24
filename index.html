@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金牌年菜推薦官 - 描述與寓意特訓</title>
+    <style>
+        :root {
+            --primary: #c62828; /* 中國紅 */
+            --secondary: #ffb300; /* 金色 */
+            --bg-paper: #fdf6e3;
+            --text-dark: #3e2723;
+            --border-color: #5d4037;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", serif;
+            background-color: #2c1e19;
+            background-image: repeating-linear-gradient(45deg, #2c1e19 0, #2c1e19 10px, #362420 10px, #362420 20px);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 標題區 */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        h1 { margin: 0; font-size: 2.5rem; border-bottom: 3px double var(--secondary); display: inline-block; padding-bottom: 10px; }
+        p.subtitle { color: #e0e0e0; font-size: 1.1rem; margin-top: 10px; }
+
+        /* 主容器 */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--bg-paper);
+            border: 8px solid var(--border-color);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 導航標籤 */
+        .tabs {
+            display: flex;
+            background: var(--border-color);
+            padding: 10px 10px 0 10px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: #4e342e;
+            color: #ccc;
+            border: none;
+            padding: 12px 20px;
+            margin-right: 5px;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .tab-btn:hover { background: #6d4c41; color: white; }
+        .tab-btn.active { background: var(--bg-paper); color: var(--primary); }
+
+        /* 內容區 */
+        .content-area {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .section { display: none; animation: fadeIn 0.5s; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 學習卡片 (Intro) */
+        .study-card {
+            background: white;
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 0 10px 10px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .study-card h3 { color: var(--primary); margin-top: 0; display: flex; align-items: center; gap: 10px; }
+        .emoji-icon { font-size: 1.5rem; }
+        
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .strategy-item {
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: 1px dashed var(--secondary);
+        }
+        .strategy-item strong { color: var(--text-dark); display: block; margin-bottom: 5px; }
+
+        /* 題目樣式 */
+        .question-block {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            line-height: 2.2;
+            font-size: 1.1rem;
+        }
+
+        .dish-name {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 5px;
+        }
+
+        /* 輸入框樣式 */
+        input.answer-input {
+            border: none;
+            border-bottom: 2px solid var(--border-color);
+            background: #f5f5f5;
+            padding: 5px 10px;
+            margin: 0 5px;
+            width: 150px;
+            text-align: center;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+            border-radius: 4px 4px 0 0;
+        }
+        input.answer-input:focus {
+            outline: none;
+            border-bottom-color: var(--primary);
+            background: #fff8e1;
+        }
+        input.answer-input::placeholder {
+            font-size: 0.8rem;
+            color: #999;
+            font-style: italic;
+        }
+
+        /* 提示 Toast */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            margin-left: -125px;
+            background-color: rgba(62, 39, 35, 0.9);
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 12px 24px;
+            position: fixed;
+            z-index: 1000;
+            left: 50%;
+            bottom: 30px;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border: 1px solid var(--secondary);
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+        /* 底部按鈕區 */
+        .action-area {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ccc;
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, var(--secondary), #ff8f00);
+            color: var(--text-dark);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        .btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+        .btn:active { transform: scale(0.95); }
+        .btn:disabled { background: #ccc; cursor: not-allowed; color: #666; box-shadow: none; transform: none;}
+
+        .btn-start { background: linear-gradient(to bottom, var(--primary), #b71c1c); color: white; }
+
+        /* 答案彈窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            width: 80%;
+            max-width: 700px;
+            border-radius: 15px;
+            border: 5px solid var(--primary);
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-header { font-size: 1.5rem; color: var(--primary); margin-bottom: 20px; text-align: center; font-weight: bold; }
+        .ref-answer-item { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .ref-answer-title { font-weight: bold; color: var(--text-dark); }
+        .ref-answer-detail { color: #555; margin-top: 5px; }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 2rem; cursor: pointer; color: #999; }
+        .close-btn:hover { color: var(--primary); }
+
+        /* RWD */
+        @media (max-width: 600px) {
+            .tab-btn { font-size: 0.9rem; padding: 10px 15px; }
+            input.answer-input { width: 100px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>金牌年菜推薦官</h1>
+        <p class="subtitle">三段式描述法 & 寓意聯想特訓</p>
+    </header>
+
+    <div class="container">
+        <div class="tabs" id="nav-tabs">
+            <button class="tab-btn active" data-target="intro" onclick="switchTab('intro')">📖 修煉秘籍</button>
+            <button class="tab-btn" data-target="cantonese" onclick="switchTab('cantonese')">🥟 粵菜關卡</button>
+            <button class="tab-btn" data-target="beijing" onclick="switchTab('beijing')">🦆 京菜關卡</button>
+            <button class="tab-btn" data-target="shanghai" onclick="switchTab('shanghai')">🥢 上海菜關卡</button>
+            <button class="tab-btn" data-target="sichuan" onclick="switchTab('sichuan')">🌶️ 川菜關卡</button>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="intro" class="section active">
+                <div class="study-card">
+                    <h3><span class="emoji-icon">📝</span> 推薦技巧：三段式描述法</h3>
+                    <p>成為金牌推薦官的必勝公式：</p>
+                    <ol style="line-height: 1.8;">
+                        <li><strong>指出名稱</strong>：首先清楚說出菜名。（例：首先推薦的是京式四喜丸子...）</li>
+                        <li><strong>補充細節</strong>：描述選材、工藝或色香味。（例：經過細火慢燉，丸子飽滿多汁...）</li>
+                        <li><strong>點餐誘因</strong>：強調吉祥寓意或適合人群。（例：寓意新一年事事圓滿...）</li>
+                    </ol>
+                </div>
+
+                <div class="study-card">
+                    <h3><span class="emoji-icon">💡</span> 節慶寓意聯想策略表</h3>
+                    <div class="strategy-grid">
+                        <div class="strategy-item">
+                            <strong>1. 諧音聯想法</strong>
+                            利用同音字轉化。<br>例：魚 ⮕ 年年有餘
+                        </div>
+                        <div class="strategy-item">
+                            <strong>2. 外形象徵法</strong>
+                            利用形狀聯想寶物。<br>例：餃子 ⮕ 金元寶 (招財)
+                        </div>
+                        <div class="strategy-item">
+                            <strong>3. 色彩對應法</strong>
+                            利用顏色賦予意義。<br>例：紅燒肉 ⮕ 紅紅火火
+                        </div>
+                        <div class="strategy-item">
+                            <strong>4. 數字成語法</strong>
+                            利用數量對應成語。<br>例：四喜丸子 ⮕ 四季平安
+                        </div>
+                        <div class="strategy-item">
+                            <strong>5. 動作意象法</strong>
+                            根據烹飪/食用動作。<br>例：蒸/撈 ⮕ 蒸蒸日上
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-start" onclick="switchTab('cantonese')">開始實戰演練 ➔</button>
+                </div>
+            </div>
+
+            <div id="cantonese" class="section"></div>
+
+            <div id="beijing" class="section"></div>
+
+            <div id="shanghai" class="section"></div>
+
+            <div id="sichuan" class="section"></div>
+
+        </div>
+    </div>
+
+    <div id="toast">完成此關卡練習可看參考答案</div>
+
+    <div id="answerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="modal-header" id="modalTitle">參考答案</div>
+            <div id="modalBody"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="closeModal()">我學會了！</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 遊戲數據 ---
+        const gameData = {
+            cantonese: {
+                title: "粵菜篇 (Cantonese Cuisine)",
+                questions: [
+                    { id: "c1", title: "清蒸東星斑", text: "廚師嚴選鮮活游水東星斑，掌握火候精準蒸製，魚肉潔白、口感{0}(提示:軟硬/細膩度)，保持了原汁原味，象徵著{1}(提示:諧音寓意)。" },
+                    { id: "c2", title: "當紅炸子雞", text: "選用肥瘦適中的三黃雞，經過醃製風乾後多次淋油炸至金黃，皮色{0}(提示:色/光澤)，吃起來外脆內嫩，寓意{1}(提示:色彩/名稱寓意)。" },
+                    { id: "c3", title: "發菜炆豬手", text: "經過長時間的秘製醬汁炆煮，讓豬手充分吸收湯汁，膠質豐富，入口{0}(提示:口感/黏度)，寓意新的一年{1}(提示:諧音/部位寓意)。" },
+                    { id: "c4", title: "上湯焗龍蝦", text: "選用生猛龍蝦，配以濃郁高湯高溫焗製，龍蝦色澤紅亮，肉質{0}(提示:口感/彈性)，「蝦」在粵語中的諧音是「哈哈」，代表{1}(提示:諧音寓意)。" },
+                    { id: "c5", title: "圍村大盆菜", text: "匯集了鮑魚、花菇、切雞等十多種上等食材，分別烹調後再組合，擺盤{0}(提示:形/結構)，一層層吃下去，象徵{1}(提示:外形/動作寓意)。" }
+                ],
+                // 修正：刪除了 (烹調技藝...) 的說明
+                refAnswers: [
+                    "清蒸東星斑：鮮嫩/細膩；年年有餘",
+                    "當紅炸子雞：紅潤/油亮；鴻運當頭/紅紅火火",
+                    "發菜炆豬手：滑不留口/軟糯；橫財就手/發財就手",
+                    "上湯焗龍蝦：彈嫩爽口/咬勁十足；笑口常開",
+                    "圍村大盆菜：層層疊加；團圓/盆滿缽滿"
+                ]
+            },
+            beijing: {
+                title: "京菜篇 (Beijing Cuisine)",
+                questions: [
+                    { id: "b1", title: "北京烤鴨", text: "採用傳統果木掛爐技法烤製，經過數小時烘烤，烤鴨外皮呈{0}(提示:色/顏色)，入口肥而不膩，象徵日子過得{1}(提示:色彩寓意)。" },
+                    { id: "b2", title: "手工水餃", text: "由師傅純手工擀皮，包裹著精心調製的肉餡，個個飽滿，形狀像{0}(提示:形/聯想)，咬開後汁水豐盈，寓意{1}(提示:外形象徵)。" },
+                    { id: "b3", title: "京式四喜丸子", text: "選用精瘦豬肉，經手工摔打，先炸後燉，丸子外形{0}(提示:形/大小)，口感鬆軟多汁，四個丸子代表了{1}(提示:數字/成語寓意)。" },
+                    { id: "b4", title: "長壽麵", text: "堅持「一根麵條不扯斷」的傳統拉麵工藝，麵條條條細長，口感{0}(提示:口感/彈性)，生日時吃一口不斷，象徵{1}(提示:外形象徵)。" },
+                    { id: "b5", title: "宮廷豌豆黃", text: "選用上等白豌豆，經過長時間熬煮，色澤{0}(提示:顏色)，口感細膩，入口即化，金黃的顏色象徵{1}(提示:色彩寓意)。" }
+                ],
+                refAnswers: [
+                    "北京烤鴨：棗紅/紅潤；紅紅火火",
+                    "手工水餃：元寶；招財進寶",
+                    "京式四喜丸子：碩大/圓潤；福祿壽喜/四季平安",
+                    "長壽麵：爽滑/咬勁十足；健康長壽",
+                    "宮廷豌豆黃：淺黃/金黃；金玉滿堂/富貴"
+                ]
+            },
+            shanghai: {
+                title: "上海菜篇 (Shanghai Cuisine)",
+                questions: [
+                    { id: "s1", title: "外婆紅燒肉", text: "嚴選三層肥瘦相間的五花肉，以文火慢燜收汁，色澤{0}(提示:色/光澤)，入口即化，寓意家肥屋潤、生活{1}(提示:味覺/色彩寓意)。" },
+                    { id: "s2", title: "清燉獅子頭", text: "廚師堅持「細切粗斬」，以微火慢燉數小時讓肉質鬆化，口感{0}(提示:口感/細膩度)，圓圓的造型搭配翠綠青菜，象徵{1}(提示:外形象徵)。" },
+                    { id: "s3", title: "油燜春筍", text: "選用清明前後最鮮嫩的春筍，以重油濃醬大火翻炒，春筍口感鮮嫩脆爽，因為竹筍是一節一節生長的，所以寓意{0}(提示:外形/動作寓意)。" },
+                    { id: "s4", title: "桂花糯米藕", text: "將糯米手工填入蓮藕孔中，再用桂花糖漿慢煮入味，散發著淡淡的{0}(提示:香/氣味類型)，吃起來甜鹹交融，象徵生活{1}(提示:味覺聯想)。" },
+                    { id: "s5", title: "八寶鴨", text: "將冬菇、火腿、蝦仁等八種餡料填入鴨腹，經過蒸製讓精華滲透，切開後{0}(提示:香/氣味強度)，寓意{1}(提示:數字/內容寓意)。" }
+                ],
+                refAnswers: [
+                    "外婆紅燒肉：油亮/琥珀色；甜甜蜜蜜/紅火",
+                    "清燉獅子頭：細膩/綿密細滑；團團圓圓",
+                    "油燜春筍：節節高陞/步步高陞",
+                    "桂花糯米藕：桂花幽香；甜甜蜜蜜",
+                    "八寶鴨：香氣四溢/濃郁；五穀豐登/八方來財"
+                ]
+            },
+            sichuan: {
+                title: "川菜篇 (Sichuan Cuisine)",
+                questions: [
+                    { id: "sc1", title: "麻辣水煮魚", text: "選用鮮活草魚現殺現切，淋上滾燙熱油激發花椒香氣，湯底紅亮，味道{0}(提示:味/刺激)，寓意日子紅火、年年{1}(提示:諧音寓意)。" },
+                    { id: "sc2", title: "粉蒸肉", text: "將五花肉裹上特製秘製米粉，放入蒸籠大火蒸透，剛出籠時{0}(提示:口感/溫度狀態)，口感軟糯，蒸氣騰騰象徵新的一年事業{1}(提示:動作/狀態寓意)。" },
+                    { id: "sc3", title: "麻婆豆腐", text: "選用嫩滑豆腐，佐以豆瓣醬與肉末大火燒製，豆腐色澤紅亮，口感{0}(提示:口感/軟硬)，花椒的香氣霸道，寓意生活{1}(提示:色彩寓意)。" },
+                    { id: "sc4", title: "辣子雞", text: "將雞肉切成均勻小塊，入油鍋炸至乾香，佐以大量乾辣椒翻炒，色澤金黃，外酥裡嫩，寓意{0}(提示:色彩/動作寓意)。" },
+                    { id: "sc5", title: "湯圓", text: "採用傳統水磨糯米粉搓製，包裹著香濃黑芝麻餡，外形潔白圓潤，口感{0}(提示:口感/流動感)，象徵全家{1}(提示:外形象徵)。" }
+                ],
+                refAnswers: [
+                    "麻辣水煮魚：麻辣過癮/濃烈厚重；有餘",
+                    "粉蒸肉：熱氣騰騰；蒸蒸日上",
+                    "麻婆豆腐：嫩滑/入口即融；紅紅火火",
+                    "辣子雞：紅運當頭/大吉大利",
+                    "湯圓：軟糯/細膩；圓圓滿滿"
+                ]
+            }
+        };
+
+        // --- 初始化頁面 ---
+        function init() {
+            renderSection('cantonese');
+            renderSection('beijing');
+            renderSection('shanghai');
+            renderSection('sichuan');
+        }
+
+        // --- 渲染關卡內容 ---
+        function renderSection(key) {
+            const container = document.getElementById(key);
+            const data = gameData[key];
+            
+            let html = `<h2 style="color:var(--primary); border-bottom:1px solid #ddd; padding-bottom:10px;">${data.title}</h2>`;
+            
+            data.questions.forEach((q, idx) => {
+                // 將 {0}, {1} 替換為 input
+                let processedText = q.text.replace(/\{(\d+)\}/g, (match) => {
+                    return `<input type="text" class="answer-input" data-section="${key}" oninput="handleInput(this)" placeholder="請輸入答案">`;
+                });
+
+                html += `
+                    <div class="question-block">
+                        <span class="dish-name">${idx + 1}. ${q.title}</span>
+                        ${processedText}
+                    </div>
+                `;
+            });
+
+            // 底部按鈕
+            html += `
+                <div class="action-area">
+                    <button class="btn" id="btn-${key}" onclick="checkAnswers('${key}')">查看參考答案與分析 🔓</button>
+                    <p id="msg-${key}" style="color:#c62828; font-weight:bold; display:none; margin-top:10px;">請先填寫完所有空格！</p>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // --- 互動邏輯 ---
+
+        // 切換分頁 (使用 data-target)
+        function switchTab(tabId) {
+            // 1. 隱藏所有區塊
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            
+            // 2. 顯示目標區塊
+            const targetSection = document.getElementById(tabId);
+            if(targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // 3. 更新按鈕狀態
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // 找到對應的按鈕並設為 active
+            const activeBtn = document.querySelector(`.tab-btn[data-target="${tabId}"]`);
+            if(activeBtn) {
+                activeBtn.classList.add('active');
+            }
+
+            // 自動捲動到上方 (提升體驗)
+            document.querySelector('.container').scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+
+        // 輸入時觸發提示
+        function handleInput(input) {
+            showToast();
+            // 檢查該區域是否全部填寫，若填完則隱藏錯誤訊息
+            const sectionKey = input.dataset.section;
+            const msg = document.getElementById(`msg-${sectionKey}`);
+            if(msg) msg.style.display = 'none';
+        }
+
+        // 顯示 Toast
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // 檢查答案
+        function checkAnswers(key) {
+            const container = document.getElementById(key);
+            const inputs = container.querySelectorAll('input');
+            let allFilled = true;
+
+            inputs.forEach(input => {
+                if (input.value.trim() === "") {
+                    allFilled = false;
+                    input.style.borderBottomColor = "red";
+                } else {
+                    input.style.borderBottomColor = "#2e7d32"; // 綠色
+                }
+            });
+
+            if (allFilled) {
+                showReferenceModal(key);
+            } else {
+                const msg = document.getElementById(`msg-${key}`);
+                msg.style.display = 'block';
+                msg.innerText = "還有空格未填寫，請繼續加油！";
+                // 震動效果
+                const btn = document.getElementById(`btn-${key}`);
+                btn.classList.add('shake');
+                setTimeout(()=>btn.classList.remove('shake'), 500);
+            }
+        }
+
+        // 顯示模態框
+        function showReferenceModal(key) {
+            const modal = document.getElementById("answerModal");
+            const modalBody = document.getElementById("modalBody");
+            const data = gameData[key];
+
+            let html = `<h3 style="color:#333;">${data.title} - 參考答案</h3>`;
+            html += `<ul style="list-style:none; padding:0;">`;
+            
+            data.refAnswers.forEach(ans => {
+                // 分割菜名和內容以加強排版
+                const parts = ans.split("：");
+                const name = parts[0];
+                const detail = parts[1];
+                
+                html += `
+                    <li class="ref-answer-item">
+                        <div class="ref-answer-title">✅ ${name}</div>
+                        <div class="ref-answer-detail">${detail}</div>
+                    </li>
+                `;
+            });
+            html += `</ul>`;
+
+            modalBody.innerHTML = html;
+            modal.style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("answerModal").style.display = "none";
+        }
+
+        // 點擊視窗外關閉
+        window.onclick = function(event) {
+            const modal = document.getElementById("answerModal");
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // 啟動
+        init();
+
+    </script>
+</body>
+</html>
